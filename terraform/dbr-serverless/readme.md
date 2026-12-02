@@ -68,4 +68,9 @@ append new groups at the end, never reorder/delete rows in the middle.
   `tf output -json sp_credentials_and_env_vars` (sensitive -- send privately, per group).
   Secrets expire 180 days after `tf apply` (`lifetime` in `modules/unified_catalog_setup/service_principals.tf`)
   -- make sure that outlasts the semester; renew with `tf apply -replace=<secret resource>`.
+- **Per-group file storage** (`enable_group_volumes`, so far on in dev only): a managed volume
+  `/Volumes/<catalog>/schema_NN/files` per group, read/write for that group's students and SP, readable by admins.
+  `DATABRICKS_VOLUME_PATH` is in the SP output. From a laptop: `databricks fs cp <file> dbfs:<volume path>/`.
+  Turning it on also gives the group SPs the `databricks_sql_access` entitlement they need for the Files API.
+  Tests: `docs/student_verification_checklist.md` §7.
 - Troubleshooting (state lock, workspace mismatch, auth, Reader-but-no-access): `../dbr/readme.md`, "Troubleshooting".

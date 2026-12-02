@@ -10,6 +10,7 @@ module "uc_setup" {
   catalog_name             = var.catalog_name
   sql_warehouse_name       = var.sql_warehouse_name
   sql_warehouse_serverless = var.sql_warehouse_serverless
+  enable_group_volumes     = var.enable_group_volumes
   databricks_host          = data.databricks_current_config.this.host
 
   user_ids          = [for u in databricks_user.workspace_user : u.id]

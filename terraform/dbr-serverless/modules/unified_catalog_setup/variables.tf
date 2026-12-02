@@ -42,6 +42,11 @@ variable "sql_warehouse_serverless" {
   type        = bool
 }
 
+variable "enable_group_volumes" {
+  description = "Create a managed volume `files` in each group schema, read/write for that group only."
+  type        = bool
+}
+
 variable "databricks_host" {
   description = "Databricks host URL"
   type        = string

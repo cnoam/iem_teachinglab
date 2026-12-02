@@ -1,5 +1,5 @@
 # Manual verification checklist -- can students actually work?
-*Updated: 2026-11-05*
+*Updated: 2026-12-02*
 
 
 Run this once with a test user (currently `efratsupp@technion.ac.il`) before real students start, and again
@@ -95,6 +95,71 @@ group (accepted without error but doesn't resolve); the Azure Access Connector n
 Reader` and `Storage Blob Delegator`; the external location must use a non-default storage credential; and
 `READ_FILES` on the external location is required in addition to `READ_VOLUME` on the volume. Read that doc
 before re-deriving any of this.
+
+## 7. Per-group file volume (read/write, own group only) -- NEW, added 2026-12-02
+
+Only when `enable_group_volumes = true` (on in `dev.tfvars`; off in prod so far). Each group has a managed
+volume `/Volumes/<catalog>/schema_NN/files`. Data is in the catalog's UC-managed storage; isolation comes from
+`READ_VOLUME`/`WRITE_VOLUME` on the group schema (students' emails + the group SP); the catalog owner
+(workspace admins) reads all.
+
+### 7a. From a laptop CLI, as the group's service principal
+
+The SP belongs to the **group** (`sp_NN`), not to a person: whoever holds its client ID + secret acts as
+group NN. The test user `efratsupp` is in group 01, so she uses `sp_01`.
+
+**Admin -- hand out the credentials** (in `terraform/dbr-serverless`, TF workspace selected):
+```bash
+# Write group 01's SP credentials as a one-profile CLI config file (contains the secret!)
+terraform output -json sp_credentials_and_env_vars | jq -r '."01" | "[DEFAULT]\nhost          = \(.DATABRICKS_HOST)\nclient_id     = \(.DATABRICKS_CLIENT_ID)\nclient_secret = \(.DATABRICKS_CLIENT_SECRET)\nauth_type     = oauth-m2m"' > sp01.cfg
+# Print the group's volume path to send along with it
+terraform output -json sp_credentials_and_env_vars | jq -r '."01".DATABRICKS_VOLUME_PATH'
+```
+Send `sp01.cfg` privately (not by email in plain text / not in a shared channel), then delete your copy.
+
+**Tester -- set up and use the SP** (Databricks CLI installed; nothing else needed, no `databricks auth login`):
+```bash
+# Keep the secret readable only by you
+chmod 600 ~/sp01.cfg
+# Point the CLI at that file for this shell only -- your own ~/.databrickscfg is not read or changed
+export DATABRICKS_CONFIG_FILE=~/sp01.cfg
+# Confirm you are now the SP (expect: sp_01)
+databricks current-user me -o json | jq -r .displayName
+```
+Then, with `V=/Volumes/<catalog>/schema_01/files` (the path printed above; dev: catalog `094290_dev_7405613340318936`):
+```bash
+# Upload a file to the group's own volume (expect OK)
+echo hello > hello.txt && databricks fs cp hello.txt dbfs:$V/hello.txt --overwrite
+# List and read it back (expect hello.txt, then "hello")
+databricks fs ls dbfs:$V && databricks fs cat dbfs:$V/hello.txt
+# Try another group's volume (expect: does not have USE SCHEMA on Schema ...schema_02)
+databricks fs ls dbfs:/Volumes/<catalog>/schema_02/files
+```
+When done: `unset DATABRICKS_CONFIG_FILE` (or close the terminal).
+
+**Running it on the admin's own machine, next to your `cnoam` login:** use exactly the steps above -- the
+separate file is what keeps the two apart. Do **not** add the SP as a profile in `~/.databrickscfg` and do not
+`export DATABRICKS_HOST/CLIENT_ID/CLIENT_SECRET`: env vars mix with whatever profile is selected and give
+"more than one authorization method configured", or silently act as the wrong identity. Before and after,
+check who you are: `databricks current-user me -o json | jq -r .userName` (with `-p 94290_dev` for your own
+login). Clean up with `unset DATABRICKS_CONFIG_FILE; shred -u ~/sp01.cfg`.
+
+- [x] SP writes, lists and reads its own volume (dev, sp_01 and sp_02, 2026-12-02).
+- [x] SP is refused on another group's volume: list/read -> `does not have USE SCHEMA on Schema ...schema_02`,
+      write -> `Forbidden` (dev, 2026-12-02).
+- [x] Separate-config-file login verified next to an admin CLI login: SP while the variable is set, `cnoam`
+      again after (dev, 2026-12-02).
+- [x] Admin lists every group's volume (dev, 2026-12-02).
+- [x] `efratsupp` runs 7a on her own laptop with `sp01.cfg` (dev, 2026-12-02).
+
+### 7b. In a notebook, as the student
+
+- [x] (dev, 2026-12-02) As `efratsupp` (group 01): `dbutils.fs.put("/Volumes/<catalog>/schema_01/files/nb.txt", "x", True)`
+      succeeds, `spark.read.text(...)` of it works, and `dbutils.fs.ls("/Volumes/<catalog>/schema_02/files")` fails.
+
+The SP needs the `databricks_sql_access` entitlement for any of 7a -- without it every call fails with
+"This API is disabled for users without the databricks-sql-access or workspace-access or workspace-consume
+entitlements".
 
 ## If anything fails
 

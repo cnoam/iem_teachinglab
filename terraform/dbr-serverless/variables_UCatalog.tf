@@ -17,6 +17,12 @@ variable "sql_warehouse_serverless" {
   default     = false
 }
 
+variable "enable_group_volumes" {
+  description = "Per-group read/write file storage: a managed UC volume /Volumes/<catalog>/schema_NN/files per group. Off by default so a mid-semester prod apply (roster change) doesn't roll it out by accident."
+  type        = bool
+  default     = false
+}
+
 variable "catalog_name" {
   description = "The Unity Catalog name where schemas will be created."
   type        = string

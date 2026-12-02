@@ -9,5 +9,8 @@ user_names_file          = "./users_dev.csv" # git-ignored, like users.csv
 
 enable_unified_catalog_isolation = true
 
+# Per-group read/write volume /Volumes/<catalog>/schema_NN/files (being tested here before prod).
+enable_group_volumes = true
+
 # Off: its storage credential / external locations are metastore-wide names already owned by prod.
 enable_course_data = false

@@ -9,6 +9,7 @@ output "sp_credentials_and_env_vars" {
       DATABRICKS_SCHEMA        = v.schema_name
       DATABRICKS_SP_NAME       = v.service_principal_name
       DATABRICKS_GROUP_NAME    = v.group_name
+      DATABRICKS_VOLUME_PATH   = var.enable_group_volumes ? "/Volumes/${var.catalog_name}/${v.schema_name}/files" : ""
     }
   }
   sensitive = true

@@ -7,6 +7,9 @@ user_names_file    = "./users.csv"
 
 enable_unified_catalog_isolation = true
 
+# Per-group read/write volume /Volumes/94290_lab/schema_NN/files (tested on dev, checklist section 7).
+enable_group_volumes = true
+
 # Shared read-only course dataset -- see ../docs/course_data_storage_setup.md
 enable_course_data              = true
 course_data_storage_account     = "lab94290"

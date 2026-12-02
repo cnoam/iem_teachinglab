@@ -64,13 +64,13 @@ append new groups at the end, never reorder/delete rows in the middle.
   (they stop it after each query). Never grant students access to it. ID: `tf output admin_checks_warehouse_id`.
 - **External apps / service principals**: students may write apps (on a laptop or VM) that connect to
   Databricks, e.g. SQL queries via the shared warehouse. Each group gets a service principal (`sp_NN`)
-  limited to its own schema. Hand each group its credentials from
+  limited to its own schema. The SPs have the `databricks_sql_access` entitlement (needed for SQL and the Files
+  API; without it every call fails with "This API is disabled for users without ... entitlements"). Hand each group its credentials from
   `tf output -json sp_credentials_and_env_vars` (sensitive -- send privately, per group).
   Secrets expire 180 days after `tf apply` (`lifetime` in `modules/unified_catalog_setup/service_principals.tf`)
   -- make sure that outlasts the semester; renew with `tf apply -replace=<secret resource>`.
-- **Per-group file storage** (`enable_group_volumes`, so far on in dev only): a managed volume
+- **Per-group file storage** (`enable_group_volumes`, on in dev and prod since 2026-12-02): a managed volume
   `/Volumes/<catalog>/schema_NN/files` per group, read/write for that group's students and SP, readable by admins.
   `DATABRICKS_VOLUME_PATH` is in the SP output. From a laptop: `databricks fs cp <file> dbfs:<volume path>/`.
-  Turning it on also gives the group SPs the `databricks_sql_access` entitlement they need for the Files API.
   Tests: `docs/student_verification_checklist.md` §7.
 - Troubleshooting (state lock, workspace mismatch, auth, Reader-but-no-access): `../dbr/readme.md`, "Troubleshooting".

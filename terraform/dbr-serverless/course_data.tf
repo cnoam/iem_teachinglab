@@ -17,21 +17,6 @@ locals {
   course_data_containers = var.enable_course_data ? var.course_data_containers : toset([])
 }
 
-# Adding `count` moved these singletons to index [0]; keep prod's state attached.
-# Delete these blocks once prod has been applied with this version.
-moved {
-  from = databricks_storage_credential.course_data_credential
-  to   = databricks_storage_credential.course_data_credential[0]
-}
-moved {
-  from = databricks_schema.course_data
-  to   = databricks_schema.course_data[0]
-}
-moved {
-  from = databricks_grants.course_data_schema
-  to   = databricks_grants.course_data_schema[0]
-}
-
 resource "databricks_storage_credential" "course_data_credential" {
   count = var.enable_course_data ? 1 : 0
 

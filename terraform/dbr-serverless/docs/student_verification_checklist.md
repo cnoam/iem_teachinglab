@@ -98,7 +98,7 @@ before re-deriving any of this.
 
 ## 7. Per-group file volume (read/write, own group only) -- NEW, added 2026-12-02
 
-Only when `enable_group_volumes = true` (on in `dev.tfvars`; off in prod so far). Each group has a managed
+Only when `enable_group_volumes = true` (on in `dev.tfvars` and, since 2026-12-02, `prod.tfvars`). Each group has a managed
 volume `/Volumes/<catalog>/schema_NN/files`. Data is in the catalog's UC-managed storage; isolation comes from
 `READ_VOLUME`/`WRITE_VOLUME` on the group schema (students' emails + the group SP); the catalog owner
 (workspace admins) reads all.

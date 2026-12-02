@@ -17,11 +17,10 @@ resource "databricks_service_principal" "group_sps" {
 
   # Without any entitlement the SP is refused by the Files API ("This API is disabled for users
   # without the databricks-sql-access or workspace-access or workspace-consume entitlements").
+  # It is also what lets the SP use the shared SQL warehouse it has CAN_USE on.
   # SQL access is the narrowest that works: no notebooks / workspace UI. Students get their own
   # entitlements via all_student_groups; the SPs are not in that group.
-  # TODO: tied to enable_group_volumes only to keep prod's plan unchanged -- prod SPs have no
-  # entitlement either (checked 2026-12-02), so make this unconditional once confirmed there.
-  databricks_sql_access = var.enable_group_volumes
+  databricks_sql_access = true
 }
 
 #

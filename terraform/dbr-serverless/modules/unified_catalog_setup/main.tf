@@ -25,6 +25,8 @@ resource "databricks_sql_endpoint" "shared_warehouse" {
   max_num_clusters = 1
   auto_stop_mins   = 10
   warehouse_type   = "PRO"
+
+  enable_serverless_compute = var.sql_warehouse_serverless
 }
 
 #

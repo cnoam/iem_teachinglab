@@ -13,5 +13,17 @@ To fix this:
 3. Or, add '${terraform.workspace}' to your 'workspace_profiles' map in your .tfvars file.
 EOT
     }
+
+    precondition {
+      condition = var.env == terraform.workspace
+
+      error_message = <<EOT
+CRITICAL ERROR: tfvars / workspace mismatch
+The active Terraform workspace is '${terraform.workspace}', but the variables were loaded for env '${var.env}'.
+Applying another environment's tfvars (catalog, users file) here could delete every student in this workspace.
+
+Use the matching file:  terraform plan -var-file=${terraform.workspace}.tfvars
+EOT
+    }
   }
 }

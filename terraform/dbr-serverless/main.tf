@@ -16,7 +16,7 @@ provider "databricks" {
 }
 
 data "local_file" "user_names" {
-  filename = "./users.csv"
+  filename = var.user_names_file
 }
 
 locals {

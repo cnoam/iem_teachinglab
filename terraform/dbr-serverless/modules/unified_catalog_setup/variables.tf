@@ -37,6 +37,11 @@ variable "sql_warehouse_name" {
   type        = string
 }
 
+variable "sql_warehouse_serverless" {
+  description = "Run the shared student SQL warehouse as serverless. Required in a Serverless-only workspace (no classic VMs, e.g. dev); prod (hybrid workspace) keeps its classic PRO warehouse."
+  type        = bool
+}
+
 variable "databricks_host" {
   description = "Databricks host URL"
   type        = string

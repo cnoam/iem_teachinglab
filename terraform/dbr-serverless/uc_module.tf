@@ -7,9 +7,10 @@ module "uc_setup" {
   group_members_flattened = local.group_members_flattened
   all_student_groups_name = databricks_group.all_student_groups.display_name
 
-  catalog_name       = var.catalog_name
-  sql_warehouse_name = var.sql_warehouse_name
-  databricks_host    = data.databricks_current_config.this.host
+  catalog_name             = var.catalog_name
+  sql_warehouse_name       = var.sql_warehouse_name
+  sql_warehouse_serverless = var.sql_warehouse_serverless
+  databricks_host          = data.databricks_current_config.this.host
 
   user_ids          = [for u in databricks_user.workspace_user : u.id]
   student_group_ids = [for g in databricks_group.student_groups : g.id]

@@ -1,6 +1,20 @@
-[2026-09-10 ] Possibly outdated!
-
 # Per-Group Student Storage on Azure + Databricks UC — Design Document
+*Updated: 2026-12-02*
+
+> **SUPERSEDED (2026-12-02) — never implemented. Kept for history only.**
+>
+> Per-group storage is now done differently, and is live in prod: one **managed** UC volume per group,
+> `/Volumes/<catalog>/schema_NN/files`, in the group's existing schema. No UAMI, access connector,
+> external locations or IT involvement are needed. See `../dbr-serverless/modules/unified_catalog_setup/main.tf`
+> (`databricks_volume.group_files`), `../dbr-serverless/readme.md` ("Per-group file storage") and
+> `../dbr-serverless/docs/student_verification_checklist.md` §7.
+>
+> Parts of this design turned out to be wrong in practice:
+> - Grants to workspace-local groups (`group-NN`) are accepted but don't apply in UC; they must go to each
+>   student's email.
+> - The access connector also needs `Storage Blob Delegator`, not only a data role.
+> - The IT steps were not needed: the operator could create storage credentials and external locations
+>   (see `../dbr-serverless/course_data.tf`).
 
 **Prepared for IT review**
 Date: 2026-03-09

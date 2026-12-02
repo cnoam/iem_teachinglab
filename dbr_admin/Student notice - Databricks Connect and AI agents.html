@@ -1,0 +1,113 @@
+<h2>Your group's file folder, and working from your laptop</h2>
+<p>Hi all,</p>
+<p>Two updates about Databricks:</p>
+<ol>
+  <li><strong>New:</strong> each group now has its own private folder for files, reachable from notebooks and from
+    your laptop.</li>
+  <li><strong>Working from your laptop</strong> (Databricks Connect, VS Code, AI coding agents) is allowed, but one
+    common way of doing it costs many times more than the work itself and counts against your group's
+    daily compute limit. Please read how to avoid it.</li>
+</ol>
+
+<h3>1. A private file folder for your group</h3>
+<p>Each group has its own folder in Databricks, for data files, results and anything else your group
+wants to keep:</p>
+<pre style="background:#f4f4f4;padding:8px;border-radius:4px;overflow-x:auto"><code>/Volumes/94290_lab/schema_NN/files</code></pre>
+<p><code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">NN</code> is your group number, the same as your schema (<code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">schema_07</code> is group 7). Only the members of your
+group, your group's service principal and the course staff can read or write it. Other groups cannot
+see it.</p>
+
+<p><strong>In a Databricks notebook</strong>, use the path like any file path:</p>
+<pre style="background:#f4f4f4;padding:8px;border-radius:4px;overflow-x:auto"><code>path = "/Volumes/94290_lab/schema_NN/files"
+dbutils.fs.ls(path)                                                 # list the folder
+df = spark.read.csv(f"{path}/data.csv", header=True)                # read with Spark
+df.write.mode("overwrite").parquet(f"{path}/results")               # write with Spark
+import pandas as pd; pdf = pd.read_csv(f"{path}/data.csv")          # plain Python works too</code></pre>
+<p>To upload from the browser: <strong>Catalog</strong> &rarr; <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">94290_lab</code> &rarr; <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">schema_NN</code> &rarr;
+<strong>Volumes</strong> &rarr; <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">files</code> &rarr; <strong>Upload to this volume</strong>.</p>
+
+<p><strong>From your laptop</strong>, use the Databricks CLI with your group's service principal. Copying files
+this way doesn't start a Databricks session, so it doesn't count against your group's compute limit.</p>
+<p><em>Getting the CLI (once):</em> install the Databricks CLI, version 0.205 or newer:</p>
+<ul>
+  <li>Windows: <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">winget install Databricks.DatabricksCLI</code></li>
+  <li>macOS: <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">brew tap databricks/tap &amp;&amp; brew install databricks</code></li>
+  <li>Linux (or macOS without Homebrew):
+    <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh</code>
+    (add <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">sudo</code> before <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">sh</code> if it can't write to <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">/usr/local/bin</code>)</li>
+</ul>
+<p>Check it with <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">databricks -v</code>. Other options (e.g. a zip download):
+<a href="https://learn.microsoft.com/azure/databricks/dev-tools/cli/install">Install the Databricks CLI</a>.
+Do <strong>not</strong> use <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">pip install databricks-cli</code>: that is the old, retired CLI (version 0.18) and these
+commands don't work in it.</p>
+<ol>
+  <li>We send each group a small file, <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">sp_NN.cfg</code>, with its service principal's credentials.
+    Keep it private: don't share it outside your group, and don't put it in git or on a shared drive.</li>
+  <li>In a terminal, point the CLI at it. This affects this terminal only:
+<pre style="background:#f4f4f4;padding:8px;border-radius:4px;overflow-x:auto"><code>export DATABRICKS_CONFIG_FILE=~/sp_NN.cfg            # Windows PowerShell: $env:DATABRICKS_CONFIG_FILE="$HOME\sp_NN.cfg"
+databricks current-user me                           # should show sp_NN</code></pre></li>
+  <li>Copy files in and out:
+<pre style="background:#f4f4f4;padding:8px;border-radius:4px;overflow-x:auto"><code>databricks fs cp data.csv dbfs:/Volumes/94290_lab/schema_NN/files/            # upload
+databricks fs ls dbfs:/Volumes/94290_lab/schema_NN/files/                     # list
+databricks fs cp dbfs:/Volumes/94290_lab/schema_NN/files/results.csv .        # download
+databricks fs cp -r my_folder dbfs:/Volumes/94290_lab/schema_NN/files/my_folder   # whole folder</code></pre>
+    If you already use the CLI with your own login, open a new terminal afterwards (or
+    <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">unset DATABRICKS_CONFIG_FILE</code>) to go back to it.</li>
+</ol>
+
+<p><strong>Important:</strong></p>
+<ul>
+  <li><strong>Everything in this folder is deleted at the end of the semester.</strong> Keep your own copy of
+    anything you need.</li>
+  <li>There is no hard size limit, but the staff watch usage. Store what your project needs, not backups of
+    your laptop.</li>
+</ul>
+
+<h3>2. Working from your laptop: don't start a new session for every command</h3>
+<p>Some of you run your homework from your own computer instead of from a Databricks notebook, using
+Databricks Connect, VS Code, or an AI coding agent (Claude Code, Copilot, Cursor, ...). That is fine,
+as long as you keep <strong>one</strong> session open rather than starting a new one for every command.</p>
+
+<p><strong>What happened recently (anonymized).</strong> Two students had a normal homework day. Between them
+they used about <strong>$53 of compute in one day</strong>, about a third of the whole class's compute that day.
+Yet the code they ran from their laptops was busy for only about <strong>35 minutes</strong> in total.</p>
+<ul>
+  <li><strong>Student A</strong> ran each command as a separate Python script from a terminal on their laptop,
+    for example: <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">python -c "print(df.select(...).collect())"</code>.
+    Every run opened a <strong>new</strong> Databricks session. Over two work sessions that day this added up to
+    <strong>61 sessions</strong>, a new one every 30-60 seconds, often several at the same time, with 15 minutes
+    of real work.</li>
+  <li><strong>Student B</strong> let an AI coding agent drive Databricks from their laptop. In 52 minutes the agent
+    opened <strong>11 sessions</strong>, several at the same time, and kept re-running scripts that failed.</li>
+</ul>
+<p><strong>Why it costs so much:</strong> each session is a separate serverless machine. It is billed from
+the moment it starts until it shuts down after being idle, not just while your code runs.
+Ten sessions open at once cost ten times as much.</p>
+
+<p><strong>What to do instead:</strong></p>
+<ol>
+  <li><strong>Prefer the Databricks notebook.</strong> One notebook keeps one session. Detach it when you are done
+    (see "How to use the Databricks notebook").</li>
+  <li><strong>If you work from your laptop, open one session and keep it.</strong> Run your code in one long-lived
+    process, such as a Jupyter notebook or IPython in VS Code, and create the session once:
+<pre style="background:#f4f4f4;padding:8px;border-radius:4px;overflow-x:auto"><code>from databricks.connect import DatabricksSession
+spark = DatabricksSession.builder.getOrCreate()   # once, then reuse `spark`</code></pre>
+    Do <strong>not</strong> start a new <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">python ...</code> process for every command.</li>
+  <li><strong>If you use an AI agent:</strong>
+    <ul>
+      <li>Let it develop and debug on a <strong>small local sample</strong> (pandas, or local PySpark) and run on
+        Databricks only when the code works.</li>
+      <li>Don't let it loop "run, fail, fix, run again" against Databricks.</li>
+      <li>Watch what it runs: every <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">python -c</code>
+        or script run it makes opens a new billed session.</li>
+    </ul>
+  </li>
+  <li><strong>Close what you opened.</strong> Stop the Python process or kernel when you finish. A forgotten
+    session keeps billing until it times out.</li>
+</ol>
+<p>Moving files to and from your group folder with <code style="background:#f4f4f4;padding:1px 4px;border-radius:3px">databricks fs cp</code> (section 1) is not a session and
+is not billed as compute.</p>
+
+<p><strong>Limits.</strong> Compute is now also tracked by its actual billed cost per group per day. A group whose
+usage is far above normal may be contacted, and may be blocked until midnight, like the existing daily quota.</p>
+<p>Questions: reply to this message.</p>

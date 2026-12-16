@@ -3,6 +3,7 @@ Cron entry point (daily): report student work shared with / used by other groups
 Report only -- never changes permissions. See resource_manager/workspace_share_alert.py.
 
     python -m dbr_admin.workspace_share_alert                 # cron: dedupe + email admin and students
+    python -m dbr_admin.workspace_share_alert --mark-only       # go-live: record what exists now, email nothing
     python -m dbr_admin.workspace_share_alert --dry-run --profile 94290_2026 --lookback-days 30
                                                               # print the emails; no DB, nothing sent
 
@@ -55,6 +56,8 @@ def main(argv=None):
 
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry-run', action='store_true', help='print emails; no DB, nothing sent')
+    ap.add_argument('--mark-only', action='store_true',
+                    help='record current findings as already reported, send nothing (go-live baseline)')
     ap.add_argument('--profile', help='databricks CLI profile (instead of DATABRICKS_HOST/TOKEN)')
     ap.add_argument('--warehouse-id')
     ap.add_argument('--lookback-days', type=int, default=int(os.getenv('SHARE_ALERT_LOOKBACK_DAYS', 3)))
@@ -76,7 +79,6 @@ def main(argv=None):
         return findings
 
     from .database.db_operations import create_tables, initialize_production_db, WorkspaceShareAlertSent
-    from .resource_manager.error_report import record_run
     from .resource_manager.user_mail import send_emails
 
     admin = os.getenv('ADMIN_EMAIL')
@@ -87,12 +89,14 @@ def main(argv=None):
                  if not WorkspaceShareAlertSent.select().where(WorkspaceShareAlertSent.key == f.key).exists()]
         if not fresh:
             logger.info(f"No new findings ({len(findings)} already reported in the lookback window).")
-        for recipients, subject, html in wsa.emails_for(fresh):
-            send_emails(subject, html, recipients or [admin], logger)
+        if args.mark_only:
+            logger.warning(f"--mark-only: {len(fresh)} finding(s) recorded as reported, no email sent")
+        else:
+            for recipients, subject, html in wsa.emails_for(fresh):
+                send_emails(subject, html, recipients or [admin], logger)
         # mark only after every email went out, so a failed send is retried next run
         for f in fresh:
             WorkspaceShareAlertSent.get_or_create(key=f.key)
-        record_run(JOB, True, logger=logger)
     if fresh:
         logger.warning(f"{len(fresh)} new finding(s): {sorted({f.actor for f in fresh})}")
     return fresh

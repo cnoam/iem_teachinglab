@@ -28,6 +28,7 @@ EXPECTED_RUNS_PER_DAY = {
     'gpu_alert': 4,           # 23 7,12,17,22
     'end_of_day': 1,          # 7 0
     'spark_connect_report': 1,  # inside end_of_day
+    'workspace_share_alert': 1,  # 40 6
 }
 
 

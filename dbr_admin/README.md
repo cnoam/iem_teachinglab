@@ -1,4 +1,4 @@
-*Updated: 2026-11-19*
+*Updated: 2026-12-16*
 
 This readme file details how to prepare for Databricks clusters deployment for a course.
 
@@ -130,6 +130,10 @@ exec /home/azureuser/iem_teachinglab/dbr_admin/scripts/run_job.sh end_of_day 600
 ~$ cat gpu_alert.sh
 #!/bin/bash
 exec /home/azureuser/iem_teachinglab/dbr_admin/scripts/run_job.sh gpu_alert 150 dbr_admin.gpu_alert
+
+~$ cat workspace_share_alert.sh
+#!/bin/bash
+exec /home/azureuser/iem_teachinglab/dbr_admin/scripts/run_job.sh workspace_share_alert 400 dbr_admin.workspace_share_alert
 ```
 The job name must match `EXPECTED_RUNS_PER_DAY` in `resource_manager/error_report.py`. Poll timeout is 90s:
 a normal poll takes 4-6s, the hourly backstop run ~36s.
@@ -224,6 +228,26 @@ Each (date, user, notebook) is reported once (table `gpu_alert_sent`).
 - Verify it ran: `journalctl -t dbr_scripts --since "-2 days" --no-pager | grep -i gpu` -- each run logs
   `gpu_alert starting`, then `INFO:GPU_ALERT:No new GPU usage (...)` (or an alert/skip line), then
   `gpu_alert finished rc=0`. Also see the health section of the daily report.
+
+## Workspace sharing alert (report only)
+
+`python -m dbr_admin.workspace_share_alert` (`resource_manager/workspace_share_alert.py`) reads
+`system.access.audit` once a day and reports students who share work with "All workspace users" or another
+group, use another group's `/Users` or `/Groups` work, or work in `/Shared` (open to everybody; Databricks does
+not allow locking it). Why: the 2026-12-15 `/Shared/HW2` incident. Groups have private notebook folders
+`/Workspace/Groups/group_NN` (`terraform/dbr-serverless/group_folders.tf`).
+
+- Emails `ADMIN_EMAIL` a summary and each offending student their own items (CC admin). Never changes permissions.
+  Dedupe: table `workspace_share_alert_sent`. Lookback `SHARE_ALERT_LOOKBACK_DAYS` (default 3); runs on
+  `SERVERLESS_BILLING_WAREHOUSE_ID`, stopped afterwards.
+- Go-live: run once with `--mark-only` (records existing findings, emails nothing), so students are not emailed
+  about activity before the notice (`Student notice - group notebook folders.md`).
+- `--dry-run --profile 94290_2026 --lookback-days 31` prints the emails locally; nothing sent or recorded.
+- Evidence queries for checking findings by hand: `audit_queries/`.
+- Cron, wrapper `~/workspace_share_alert.sh` as above:
+  ```
+  40 6 * * * /home/azureuser/workspace_share_alert.sh 2>&1 | systemd-cat -t dbr_scripts
+  ```
 
 
 

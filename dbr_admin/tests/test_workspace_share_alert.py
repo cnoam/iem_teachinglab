@@ -100,3 +100,15 @@ def test_email_rows_merged_per_folder_and_days():
     assert html.count('<td>Worked in the public /Shared folder</td>') == 1
     assert '2026-12-11 .. 2026-12-15 (2 days)' in html and '/Shared/HW2 (2 items)' in html
     assert 'modifyNotebook&nbsp;×107' in html
+
+
+def test_production_db_binds_every_table(tmp_path, monkeypatch):
+    # Regression (2026-12-16): the new table was in create_tables() but not bound by
+    # initialize_production_db(), so the first server run crashed.
+    from dbr_admin.database import db_operations as dbo
+    monkeypatch.setattr(dbo, 'DATABASE_FILE_NAME', str(tmp_path / 'x.db'))  # path is fixed at import
+    db = dbo.initialize_production_db()
+    with db.connection_context():
+        dbo.create_tables(db)
+        dbo.WorkspaceShareAlertSent.get_or_create(key='k')
+        assert dbo.WorkspaceShareAlertSent.select().count() == 1

@@ -297,6 +297,7 @@ def initialize_production_db():
     GpuAlertSent.bind(db_instance)
     ErrorReport.bind(db_instance)
     JobRunCount.bind(db_instance)
+    WorkspaceShareAlertSent.bind(db_instance)
     return db_instance
 
 

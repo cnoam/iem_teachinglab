@@ -1,7 +1,18 @@
-*Updated: 2026-11-11*
+*Updated: 2026-12-16*
 
 
 [2026-09-17 ] This version of the doc is tailored for Serverless configuration (vs. Classic clusters)
+
+# Start-of-semester checklist (lessons of December 2026)
+
+1. `terraform apply` in `terraform/dbr-serverless` (prod workspace, `-var-file=prod.tfvars`) with the new
+   `users.csv`. This creates groups, schemas, file volumes and the private notebook folders
+   `Workspace/Groups/group_NN`. Run `tests/test_group_folders.sh <profile> users.csv` -- must pass.
+2. `Workspace/Shared` cannot be locked (Databricks forbids it): make sure it is empty.
+3. Re-disable serverless GPU in the workspace UI (Previews page) -- no API for it.
+4. On the quota server: run `python -m dbr_admin.workspace_share_alert --mark-only` once (baseline),
+   check the cron entries (`crontab -l`, see `README.md`).
+5. Send the students `Student guide - Databricks do and don't.md` **before** they start working.
 
 # Preparing environment for students (users) in Azure + Databricks
 2025-10-30 Noam

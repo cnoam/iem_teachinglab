@@ -223,6 +223,18 @@ class GpuAlertSent(BaseModel):
         table_name = 'gpu_alert_sent'
 
 
+class WorkspaceShareAlertSent(BaseModel):
+    """
+    Dedupe for resource_manager/workspace_share_alert.py: one row per already-reported
+    finding key (kind|day|actor|path|target), so each is emailed once.
+    """
+    key = CharField(primary_key=True)
+    sent_at = DateTimeField(default=datetime.datetime.now)
+
+    class Meta:
+        table_name = 'workspace_share_alert_sent'
+
+
 class ErrorReport(BaseModel):
     """
     Open (unresolved) errors for resource_manager/error_report.py, one row per
@@ -297,7 +309,7 @@ def create_tables(db_instance: SqliteDatabase):
     db_instance.create_tables([
         ClusterUptime, ClusterCumulativeUptime, ClusterInfo,
         QueryUsage, GroupQuotaState, GroupDailyUsage, GroupDailyDbu, IngestWatermark,
-        GpuAlertSent, ErrorReport, JobRunCount,
+        GpuAlertSent, ErrorReport, JobRunCount, WorkspaceShareAlertSent,
     ])
 
 def to_datetime(s):

@@ -66,13 +66,9 @@ def main(argv=None):
 
     client = _client(args.profile)
     wh = _warehouse(client, args.warehouse_id)
-    try:
-        findings = wsa.check(client, wh, args.lookback_days, logger)
-    finally:
-        if not args.dry_run:  # cron: dedicated admin warehouse, stop it (dry runs leave it to auto-stop)
-            stop_warehouse(client, wh, logger)
 
-    if args.dry_run:
+    if args.dry_run:  # no DB; the warehouse is left to its own auto-stop
+        findings = wsa.check(client, wh, args.lookback_days, logger)
         for recipients, subject, html in wsa.emails_for(findings):
             print(f"\n===== TO: {', '.join(recipients) or 'ADMIN'} (cc ADMIN)\nSUBJECT: {subject}\n{_text(html)}")
         print(f"\n{len(findings)} finding(s); dry run: nothing sent, nothing recorded")
@@ -83,8 +79,13 @@ def main(argv=None):
 
     admin = os.getenv('ADMIN_EMAIL')
     db = initialize_production_db()
+    # DB open before the warehouse stop: stop_warehouse reports its own errors through error_report
     with db.connection_context():
         create_tables(db)
+        try:
+            findings = wsa.check(client, wh, args.lookback_days, logger)
+        finally:
+            stop_warehouse(client, wh, logger)  # dedicated admin warehouse
         fresh = [f for f in findings
                  if not WorkspaceShareAlertSent.select().where(WorkspaceShareAlertSent.key == f.key).exists()]
         if not fresh:

@@ -18,7 +18,10 @@ Please do not use another group's work: opening, copying or downloading it is an
 violation. Every open, edit and download in the workspace is logged.
 
 **From now on we monitor sharing in the workspace.** Any work placed in `Shared`, or shared with "All
-workspace users" or with students of another group, will be treated as a violation.
+workspace users" or with students of another group, **will be treated as a violation.**
+
+We are currently checking whether work was copied between groups in HW1 and HW2. Disciplinary action may
+follow.
 
 ## From now on: your group's folder
 
